@@ -36,8 +36,9 @@ jobs:
         uses: actions/checkout@v4
 
       # generates the snake in multiple formats/palettes from your contribution graph
+      # (the full action is needed for .gif output; svg-only can only make .svg)
       - name: generate snake animations
-        uses: Platane/snk/svg-only@v3
+        uses: Platane/snk@v3
         with:
           github_user_name: magiciantk
           outputs: |
@@ -48,9 +49,23 @@ jobs:
 
       # push the generated files to the output branch
       - name: push snake animations to output branch
-        uses: crazy-max/ghaction-github-pages@v3.1.0
+        uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
           build_dir: dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # GitHub disables scheduled workflows after 60 days without repository
+  # activity. This job keeps "generate animation" enabled through the API
+  # (no dummy commits needed).
+  keepalive:
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: keep this workflow enabled
+        uses: gautamkrishnar/keepalive-workflow@v2

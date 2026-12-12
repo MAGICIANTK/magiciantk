@@ -57,15 +57,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # GitHub disables scheduled workflows after 60 days without repository
-  # activity. This job keeps "generate animation" enabled through the API
-  # (no dummy commits needed).
+  # activity. This job re-enables "generate animation" through the GitHub API
+  # on every run, which keeps it from being switched off (no dummy commits).
   keepalive:
     permissions:
       actions: write
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
-
       - name: keep this workflow enabled
-        uses: gautamkrishnar/keepalive-workflow@v2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/snake.yml/enable"
